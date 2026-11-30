@@ -1,0 +1,120 @@
+services:
+  # ============================================================================
+  # MySQL Database Server (Multi-database: customer_db, inventory_db, order_db)
+  # ============================================================================
+  mysql:
+    image: mysql:8.4
+    container_name: orderflow-mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: customer_db
+      MYSQL_USER: ${MYSQL_USER:-orderflow_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-orderflow_password}
+    volumes:
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - orderflow_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - orderflow-net
+
+  # ============================================================================
+  # Axon Server (Event Store & Command/Query Bus)
+  # ============================================================================
+  axon-server:
+    image: axoniq/axonserver:latest
+    container_name: orderflow-axonserver
+    restart: unless-stopped
+    environment:
+      - AXONIQ_AXONSERVER_STANDALONE=TRUE
+      - AXONIQ_AXONSERVER_NAME=axon-server
+      - AXONIQ_AXONSERVER_HOSTNAME=axon-server
+    ports:
+      - "8024:8024" # HTTP Web Dashboard
+      - "8124:8124" # gRPC Protocol Port
+    volumes:
+      - orderflow_axon_data:/data
+      - orderflow_axon_eventstore:/eventstore
+    networks:
+      - orderflow-net
+
+  # ============================================================================
+  # Apache Zookeeper (Distributed Coordinator for Kafka)
+  # ============================================================================
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: orderflow-zookeeper
+    restart: unless-stopped
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    volumes:
+      - orderflow_zookeeper_data:/var/lib/zookeeper/data
+      - orderflow_zookeeper_log:/var/lib/zookeeper/log
+    networks:
+      - orderflow-net
+
+  # ============================================================================
+  # Apache Kafka Broker (Event Distribution & Streaming)
+  # ============================================================================
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: orderflow-kafka
+    restart: unless-stopped
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - orderflow_kafka_data:/var/lib/kafka/data
+    networks:
+      - orderflow-net
+
+  # ============================================================================
+  # Kafka UI (Dashboard for inspecting topics, consumers and stream messages)
+  # ============================================================================
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: orderflow-kafka-ui
+    restart: unless-stopped
+    depends_on:
+      - kafka
+    ports:
+      - "8090:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: orderflow-cluster
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+    networks:
+      - orderflow-net
+
+volumes:
+  orderflow_mysql_data:
+  orderflow_axon_data:
+  orderflow_axon_eventstore:
+  orderflow_zookeeper_data:
+  orderflow_zookeeper_log:
+  orderflow_kafka_data:
+
+networks:
+  orderflow-net:
+    driver: bridge
