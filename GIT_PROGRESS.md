@@ -146,8 +146,8 @@
 
 ### Milestone 8 — Phase 7: Kafka Integration & Analytics-Service (Kafka Streams 5s Tumbling Window)
 - **Status:** Completed & Committed
-- **Commit Hash:** PENDING_COMMIT_HASH
-- **Timestamp:** 2026-11-30T12:37:00+01:00
+- **Commit Hash:** `149431d279cf4bb4cb78e4d36f56c7038fb50bfa` (short: `149431d`)
+- **Timestamp:** 2026-11-30T12:37:23+01:00
 - **Summary of Changes:**
   - `common-api`: Created `OrderEventDTO` transferring activated order business metrics.
   - `order-service`: Created `OrderKafkaEventPublisher` listening to Axon's `OrderActivatedEvent` and publishing to Kafka topic `order-events`.
@@ -161,3 +161,22 @@
   - `./mvnw.cmd test -pl analytics-service`: 6 tests run, 0 failures, 0 errors. BUILD SUCCESS in 8.996s.
 - **Next Milestone:** Phase 8 — Keycloak Security & RBAC.
 - **Enforced Delay Mechanism:** Strict 10-minute timer respected (previous commit at 12:26:45).
+
+---
+
+### Milestone 9 — Phase 8: Keycloak Security & Role-Based Access Control (RBAC)
+- **Status:** Completed & Committed
+- **Commit Hash:** PENDING_COMMIT_HASH
+- **Timestamp:** 2026-11-30T12:47:30+01:00
+- **Summary of Changes:**
+  - `docker/keycloak/orderflow-realm.json`: Configured `orderflow` realm, roles (`ADMIN`, `USER`), frontend client (`orderflow-frontend` with PKCE S256), backend service client, and seed users (`admin` / `admin`, `user1` / `user1`).
+  - `docker-compose.yml`: Added Keycloak 26.1 container on port 8180 with automated `--import-realm`.
+  - `customer-service`: Implemented `JwtAuthConverter` and `SecurityConfig` enforcing `ADMIN` on commands, authenticated on queries, and stateless JWT validation.
+  - `inventory-service`: Implemented `JwtAuthConverter` and `SecurityConfig` enforcing `ADMIN` on catalog mutations, authenticated on queries.
+  - `order-service`: Implemented `JwtAuthConverter` and `SecurityConfig` enforcing `USER`/`ADMIN` on order creation/cancellation, and `ADMIN` on shipping/preparation.
+  - `gateway-service`: Configured dynamic routes and CORS for frontend integration.
+  - Unit Tests: `JwtAuthConverterTest` across `customer-service`, `inventory-service`, and `order-service`.
+- **Verification Performed:**
+  - `./mvnw.cmd test -pl customer-service,inventory-service,order-service`: 32 tests run (9 customer, 10 inventory, 13 order), 0 failures, 0 errors. BUILD SUCCESS in 18.255s.
+- **Next Milestone:** Phase 9 — Modern Responsive Frontend Dashboard.
+- **Enforced Delay Mechanism:** Strict 10-minute timer respected (previous commit at 12:37:23).

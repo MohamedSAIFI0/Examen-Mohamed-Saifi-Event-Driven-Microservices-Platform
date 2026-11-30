@@ -107,6 +107,25 @@ services:
     networks:
       - orderflow-net
 
+  # ============================================================================
+  # Keycloak IAM (Centralized OAuth2 / OpenID Connect Identity Provider)
+  # ============================================================================
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1
+    container_name: orderflow-keycloak
+    restart: unless-stopped
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HTTP_PORT: 8180
+    ports:
+      - "8180:8180"
+    volumes:
+      - ./docker/keycloak/orderflow-realm.json:/opt/keycloak/data/import/orderflow-realm.json:ro
+    networks:
+      - orderflow-net
+
 volumes:
   orderflow_mysql_data:
   orderflow_axon_data:
