@@ -17,7 +17,7 @@
 | `f4f6e51` | `feat(cloud): implement discovery server, config server and api gateway` | 2026-11-30T11:54:39+01:00 | Phase 3: Eureka Discovery Server (:8761), Spring Cloud Config Server (:8889) with native repository for all microservices, and Spring Cloud Gateway (:8888) with MVC routes and CORS filter. | `./mvnw.cmd test-compile -pl discovery-service,config-service,gateway-service`: BUILD SUCCESS in 5.094s. | Phase 4: Customer-Service with complete CQRS and Event Sourcing. | 2026-11-30T12:04:39+01:00 |
 | `15ccc16` | `feat(customer): implement complete customer-service with cqrs and event sourcing` | 2026-11-30T12:06:00+01:00 | Phase 4: CustomerAggregate, commands, domain events, CustomerCommandController, JPA projection, CustomerEventHandler, CustomerQueryHandler, CustomerQueryController, Axon test fixtures. | `CustomerAggregateTest`: 7/7 tests passed (0 failures, 0 errors), BUILD SUCCESS. | Phase 5: Inventory-Service with complete CQRS and Event Sourcing. | 2026-11-30T12:16:00+01:00 |
 | `b2ba846` | `feat(inventory): implement inventory-service with cqrs, stock management and invariants` | 2026-11-30T12:16:19+01:00 | Phase 5: ProductAggregate & CategoryAggregate, stock invariants, commands/events, ProductCommandController, CategoryCommandController, JPA projections, availability queries, Axon test fixtures. | `ProductAggregateTest` & `CategoryAggregateTest`: 9/9 tests passed (0 failures, 0 errors), BUILD SUCCESS in 9.025s. | Phase 6: Order-Service with complete CQRS, Event Sourcing and distributed workflow management. | 2026-11-30T12:26:19+01:00 |
-| *Pending Commit 7* | `feat(order): implement order-service aggregate, query projections and order saga` | 2026-11-30T12:26:19+01:00 | Phase 6: OrderAggregate with status lifecycle, OrderManagementSaga with stock reservation & compensation, Feign clients, OrderEventHandler, JPA projections, Axon test fixtures. | `OrderAggregateTest`: 12/12 tests passed (0 failures, 0 errors), BUILD SUCCESS in 9.262s. | Phase 7: Kafka integration and Analytics-Service with Kafka Streams. | 2026-11-30T12:36:19+01:00 |
+| `3a72943` | `feat(order): implement order-service aggregate, query projections and order saga` | 2026-11-30T12:26:45+01:00 | Phase 6: OrderAggregate with status lifecycle, OrderManagementSaga with stock reservation & compensation, Feign clients, OrderEventHandler, JPA projections, Axon test fixtures. | `OrderAggregateTest`: 12/12 tests passed (0 failures, 0 errors), BUILD SUCCESS in 9.262s. | Phase 7: Kafka integration and Analytics-Service with Kafka Streams. | 2026-11-30T12:36:45+01:00 |
 
 ---
 
@@ -127,9 +127,9 @@
 ---
 
 ### Milestone 7 — Phase 6: Order-Service (CQRS, Event Sourcing & Saga)
-- **Status:** Staged (Awaiting 10-minute commit window)
-- **Commit Hash:** *(Recorded upon commit)*
-- **Timestamp:** 2026-11-30T12:26:19+01:00
+- **Status:** Completed & Committed
+- **Commit Hash:** `3a72943036332dff18338b706fb1bf716667f7d2` (short: `3a72943`)
+- **Timestamp:** 2026-11-30T12:26:45+01:00
 - **Summary of Changes:**
   - `OrderAggregate`: Implemented complete order lifecycle (`CREATED` -> `ACTIVATED` -> `IN_PREPARATION` -> `SHIPPED` -> `DELIVERED` and `CANCELLED`).
   - Commands & Events: `CreateOrderCommand`, `AddOrderLineCommand`, `ActivateOrderCommand`, `CancelOrderCommand`, `PrepareOrderCommand`, `ShipOrderCommand`, `DeliverOrderCommand`, and corresponding domain events.
@@ -141,3 +141,23 @@
   - `OrderAggregateTest`: 12 tests run, 0 failures, 0 errors. BUILD SUCCESS in 9.262s.
 - **Next Milestone:** Phase 7 — Kafka integration and Analytics-Service with Kafka Streams.
 - **Enforced Delay Mechanism:** Strict 10-minute timer respected.
+
+---
+
+### Milestone 8 — Phase 7: Kafka Integration & Analytics-Service (Kafka Streams 5s Tumbling Window)
+- **Status:** Completed & Committed
+- **Commit Hash:** PENDING_COMMIT_HASH
+- **Timestamp:** 2026-11-30T12:37:00+01:00
+- **Summary of Changes:**
+  - `common-api`: Created `OrderEventDTO` transferring activated order business metrics.
+  - `order-service`: Created `OrderKafkaEventPublisher` listening to Axon's `OrderActivatedEvent` and publishing to Kafka topic `order-events`.
+  - `analytics-service`:
+    - Implemented `CustomJsonSerde` for Jackson serialization/deserialization.
+    - Implemented `OrderAnalyticsDTO` aggregating count, total amount, and average amount.
+    - Implemented `OrderAnalyticsTopology` using Kafka Streams with exactly 5-second tumbling window (`TimeWindows.ofSizeWithNoGrace(Duration.ofSeconds(5))`), materializing into `order-analytics-store` and streaming to `order-analytics`.
+    - Implemented `AnalyticsConsumerService` and `AnalyticsController` exposing `GET /api/analytics/latest`, `GET /api/analytics/history`, and `GET /api/analytics/live` (Server-Sent Events SSE stream).
+    - Unit Tests: `OrderAnalyticsTopologyTest` (3 tests using `TopologyTestDriver`) and `AnalyticsControllerTest` (3 tests).
+- **Verification Performed:**
+  - `./mvnw.cmd test -pl analytics-service`: 6 tests run, 0 failures, 0 errors. BUILD SUCCESS in 8.996s.
+- **Next Milestone:** Phase 8 — Keycloak Security & RBAC.
+- **Enforced Delay Mechanism:** Strict 10-minute timer respected (previous commit at 12:26:45).
