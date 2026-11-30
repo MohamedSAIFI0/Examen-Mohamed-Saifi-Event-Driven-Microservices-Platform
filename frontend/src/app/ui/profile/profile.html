@@ -1,0 +1,65 @@
+<div class="container-fluid py-4 px-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1"><i class="bi bi-person-badge text-primary me-2"></i>User Profile & Identity</h2>
+      <p class="text-muted mb-0">Keycloak OIDC Centralized Authentication & Token Claims</p>
+    </div>
+    <div>
+      <button class="btn btn-outline-danger" (click)="logout()">
+        <i class="bi bi-box-arrow-right me-1"></i>Sign Out
+      </button>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- User Information Card -->
+    <div class="col-md-5">
+      <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-4 text-center">
+          <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex p-4 text-primary mb-3">
+            <i class="bi bi-person-circle fs-1"></i>
+          </div>
+          <h4 class="fw-bold mb-1">{{ profile?.firstName }} {{ profile?.lastName }}</h4>
+          <p class="text-muted mb-3">{{ profile?.email }}</p>
+
+          <div class="d-flex justify-content-center gap-2 mb-4">
+            <span *ngFor="let r of roles" class="badge bg-primary px-3 py-2 fs-6">
+              <i class="bi bi-shield-lock-fill me-1"></i>{{ r }}
+            </span>
+          </div>
+
+          <ul class="list-group list-group-flush text-start small">
+            <li class="list-group-item d-flex justify-content-between py-2">
+              <span class="text-muted">Username:</span>
+              <span class="fw-semibold">{{ profile?.username }}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between py-2">
+              <span class="text-muted">Email Verified:</span>
+              <span class="fw-semibold text-success"><i class="bi bi-check-circle-fill me-1"></i>Verified</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between py-2">
+              <span class="text-muted">Keycloak Realm:</span>
+              <span class="fw-semibold">orderflow</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between py-2">
+              <span class="text-muted">Client ID:</span>
+              <span class="fw-semibold">orderflow-frontend</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- JWT Token Claims -->
+    <div class="col-md-7">
+      <div class="card shadow-sm border-0 rounded-3 h-100">
+        <div class="card-header bg-dark text-white py-3 border-0">
+          <h5 class="fw-bold mb-0"><i class="bi bi-key-fill text-warning me-2"></i>Decoded JWT Claims (OIDC Token)</h5>
+        </div>
+        <div class="card-body p-4">
+          <pre class="bg-light p-3 rounded small mb-0" style="max-height: 450px; overflow-y: auto;"><code>{{ tokenParsed | json }}</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

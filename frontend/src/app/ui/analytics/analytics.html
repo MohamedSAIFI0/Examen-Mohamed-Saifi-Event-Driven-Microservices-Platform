@@ -1,0 +1,118 @@
+<div class="container-fluid py-4 px-4">
+  <!-- Title & Connection Status -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1"><i class="bi bi-graph-up-arrow text-danger me-2"></i>Real-Time Analytics</h2>
+      <p class="text-muted mb-0">Apache Kafka Streams 5-Second Tumbling Window Aggregation</p>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <div class="badge px-3 py-2" [ngClass]="isConnected ? 'bg-success' : 'bg-warning text-dark'">
+        <i class="bi me-1" [ngClass]="isConnected ? 'bi-broadcast' : 'bi-arrow-repeat'"></i>
+        {{ isConnected ? 'SSE Live Stream Connected' : 'Connecting to Kafka...' }}
+      </div>
+      <div class="badge bg-dark px-3 py-2">
+        <i class="bi bi-stopwatch me-1"></i>Window Pulse: {{ windowCountdown }}s
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Window KPI Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 rounded-3 border-start border-4 border-primary">
+        <div class="card-body">
+          <span class="text-muted small text-uppercase fw-semibold">Current Window Orders</span>
+          <h2 class="fw-bold text-primary mb-0 mt-1">{{ latestWindow?.orderCount || 0 }}</h2>
+          <small class="text-muted">Orders aggregated in current 5s window</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 rounded-3 border-start border-4 border-success">
+        <div class="card-body">
+          <span class="text-muted small text-uppercase fw-semibold">Window Revenue Sum</span>
+          <h2 class="fw-bold text-success mb-0 mt-1">${{ latestWindow?.totalAmount || 0 | number:'1.2-2' }}</h2>
+          <small class="text-muted">Total amount of activated orders</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 rounded-3 border-start border-4 border-info">
+        <div class="card-body">
+          <span class="text-muted small text-uppercase fw-semibold">Average Order Value</span>
+          <h2 class="fw-bold text-info mb-0 mt-1">${{ latestWindow?.averageAmount || 0 | number:'1.2-2' }}</h2>
+          <small class="text-muted">Mean value per transaction</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Real-Time Visual Chart -->
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+      <h5 class="fw-bold mb-0"><i class="bi bi-bar-chart-line-fill text-primary me-2"></i>Live 5-Second Tumbling Window Timeline</h5>
+      <span class="badge bg-light text-dark border">Auto-refreshed every 5s</span>
+    </div>
+    <div class="card-body p-4">
+      <div *ngIf="history.length === 0" class="text-center py-5 text-muted">
+        <div class="spinner-grow text-danger mb-2" role="status"></div>
+        <p>Waiting for activated order events on Kafka topic <code>order-events</code>...</p>
+      </div>
+
+      <!-- Live Bar Chart Render -->
+      <div class="chart-container d-flex align-items-end gap-2" *ngIf="history.length > 0" style="height: 220px; overflow-x: auto;">
+        <div class="bar-wrapper text-center d-flex flex-column align-items-center" *ngFor="let win of history | slice:0:15">
+          <span class="small text-muted mb-1">${{ win.totalAmount | number:'1.0-0' }}</span>
+          <div
+            class="chart-bar bg-primary rounded-top"
+            [style.height.%]="getBarHeight(win.totalAmount)"
+            style="width: 32px; min-height: 10px; transition: height 0.5s ease;"
+            [title]="'Orders: ' + win.orderCount + ' | Total: $' + win.totalAmount"
+          ></div>
+          <span class="badge bg-light text-dark mt-1 font-monospace" style="font-size: 0.7rem;">
+            {{ win.windowStart | date:'HH:mm:ss' }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historical Tumbling Windows Table -->
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 border-0">
+      <h5 class="fw-bold mb-0"><i class="bi bi-table text-secondary me-2"></i>Window Aggregation History</h5>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Window Interval (5s Tumbling)</th>
+              <th>Order Count</th>
+              <th>Total Amount</th>
+              <th>Average Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of history">
+              <td class="font-monospace small">
+                <i class="bi bi-clock me-1 text-muted"></i>
+                {{ row.windowStart | date:'HH:mm:ss' }} — {{ row.windowEnd | date:'HH:mm:ss' }}
+              </td>
+              <td class="fw-bold">{{ row.orderCount }}</td>
+              <td class="fw-bold text-success">${{ row.totalAmount | number:'1.2-2' }}</td>
+              <td class="text-primary">${{ row.averageAmount | number:'1.2-2' }}</td>
+              <td><span class="badge bg-success bg-opacity-10 text-success">Aggregated</span></td>
+            </tr>
+            <tr *ngIf="history.length === 0">
+              <td colspan="5" class="text-center py-4 text-muted">No historical window records recorded yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

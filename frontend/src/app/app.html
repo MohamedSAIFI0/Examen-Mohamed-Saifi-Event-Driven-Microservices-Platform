@@ -1,0 +1,92 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm py-2">
+  <div class="container-fluid px-4">
+    <!-- Brand -->
+    <a class="navbar-brand fw-bold d-flex align-items-center" routerLink="/dashboard">
+      <div class="bg-primary text-white rounded p-1 me-2 d-flex align-items-center justify-content-center"
+        style="width: 32px; height: 32px;">
+        <i class="bi bi-diagram-3-fill fs-5"></i>
+      </div>
+      <span class="fs-4">Order<span class="text-primary">Flow</span></span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarOrderFlow"
+      aria-controls="navbarOrderFlow" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarOrderFlow">
+      <!-- Main Nav Links -->
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 fs-6">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/dashboard" routerLinkActive="active text-white fw-bold">
+            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/customers" routerLinkActive="active text-white fw-bold">
+            <i class="bi bi-people me-1"></i>Customers
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/products" routerLinkActive="active text-white fw-bold">
+            <i class="bi bi-box-seam me-1"></i>Products
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/categories" routerLinkActive="active text-white fw-bold">
+            <i class="bi bi-tags me-1"></i>Categories
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/orders" routerLinkActive="active text-white fw-bold">
+            <i class="bi bi-cart-check me-1"></i>Orders
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/analytics" routerLinkActive="active text-white fw-bold">
+            <i class="bi bi-graph-up-arrow me-1 text-danger"></i>Analytics
+            <span class="badge bg-danger rounded-pill ms-1" style="font-size: 0.65rem;">LIVE</span>
+          </a>
+        </li>
+      </ul>
+
+      <!-- User Profile / Auth Actions -->
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+        <li class="nav-item dropdown" *ngIf="profile; else loginTpl">
+          <a class="nav-link dropdown-toggle d-flex align-items-center text-white" href="#" id="userMenu" role="button"
+            data-bs-toggle="dropdown" aria-expanded="false">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2"
+              style="width: 32px; height: 32px;">
+              <i class="bi bi-person-fill"></i>
+            </div>
+            <span>{{ profile.firstName || profile.username }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userMenu">
+            <li>
+              <h6 class="dropdown-header">{{ profile.email }}</h6>
+            </li>
+            <li><a class="dropdown-item" routerLink="/profile"><i class="bi bi-person-badge me-2"></i>My Profile</a>
+            </li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li><button class="dropdown-item text-danger" (click)="handleLogout()"><i
+                  class="bi bi-box-arrow-right me-2"></i>Sign Out</button></li>
+          </ul>
+        </li>
+        <ng-template #loginTpl>
+          <li class="nav-item">
+            <button class="btn btn-outline-light btn-sm" (click)="handleLogin()">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Sign In via Keycloak
+            </button>
+          </li>
+        </ng-template>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Router Content -->
+<main class="bg-light min-vh-100">
+  <router-outlet></router-outlet>
+</main>

@@ -166,8 +166,8 @@
 
 ### Milestone 9 — Phase 8: Keycloak Security & Role-Based Access Control (RBAC)
 - **Status:** Completed & Committed
-- **Commit Hash:** PENDING_COMMIT_HASH
-- **Timestamp:** 2026-11-30T12:47:30+01:00
+- **Commit Hash:** `70a2457f648d89e4c5b367d32c5f11467be56910` (short: `70a2457`)
+- **Timestamp:** 2026-11-30T12:47:57+01:00
 - **Summary of Changes:**
   - `docker/keycloak/orderflow-realm.json`: Configured `orderflow` realm, roles (`ADMIN`, `USER`), frontend client (`orderflow-frontend` with PKCE S256), backend service client, and seed users (`admin` / `admin`, `user1` / `user1`).
   - `docker-compose.yml`: Added Keycloak 26.1 container on port 8180 with automated `--import-realm`.
@@ -180,3 +180,26 @@
   - `./mvnw.cmd test -pl customer-service,inventory-service,order-service`: 32 tests run (9 customer, 10 inventory, 13 order), 0 failures, 0 errors. BUILD SUCCESS in 18.255s.
 - **Next Milestone:** Phase 9 — Modern Responsive Frontend Dashboard.
 - **Enforced Delay Mechanism:** Strict 10-minute timer respected (previous commit at 12:37:23).
+
+---
+
+### Milestone 10 — Phase 9: Modern Responsive Frontend Dashboard (Angular & Keycloak OIDC)
+- **Status:** Completed & Committed
+- **Commit Hash:** PENDING_COMMIT_HASH
+- **Timestamp:** 2026-11-30T12:58:00+01:00
+- **Summary of Changes:**
+  - `frontend/src/app/models/`: Defined TypeScript models for `Customer`, `Inventory` (Product, Category, Statuses), `Order` (OrderLine, Statuses), and `Analytics` (Window records).
+  - `frontend/src/app/services/`: Centralized `ApiService` injecting Keycloak Bearer JWT tokens dynamically; specialized `CustomerService`, `InventoryService`, `OrderService`, and `AnalyticsService` (handling SSE live stream).
+  - `Dashboard`: Executive KPI indicators (Customers, Products, Orders, Revenue), recent orders, stock alerts, and live 5-second tumbling banner.
+  - `Customers`: Customer directory, search filter, Add Customer modal (dispatching `CreateCustomerCommand`), and Axon Event Store timeline viewer modal.
+  - `Products`: Catalog grid/table, category filter, stock level alerts, Add Product modal (`CreateProductCommand`), stock adjustment modal (`UpdateProductStockCommand`), and Axon Event Store stream viewer.
+  - `Categories`: Taxonomies view, Add Category modal (`CreateCategoryCommand`).
+  - `Orders`: Orders table with lifecycle status badges, multi-line order creation wizard with real-time price totals and Axon Saga invocation, plus lifecycle action buttons (prepare, ship, deliver, cancel).
+  - `OrderDetails`: Detailed order view with customer shipping details, items breakdown, and full Axon Event Store audit trail.
+  - `Analytics`: Real-time 5-second tumbling window visual chart rendered live from Kafka Streams SSE stream (`/api/analytics/live`), window countdown pulse, and historical audit table.
+  - `UserProfile`: Logged-in user information, Keycloak realm roles (`ADMIN`, `USER`), decoded OIDC JWT token inspection, and sign-out.
+  - `App`: Dark header navbar with reactive user dropdown, Keycloak Authorization Code Flow with PKCE (`check-sso`), and route guards.
+- **Verification Performed:**
+  - `npm run build`: Production bundle generated with Angular CLI (19.2) in 3.353s with 0 errors and 0 warnings.
+- **Next Milestone:** Phase 10 — Full Docker Compose Deployment & Verification.
+- **Enforced Delay Mechanism:** Strict 10-minute timer respected (previous commit at 12:47:57).

@@ -1,0 +1,208 @@
+<div class="container-fluid py-4 px-4">
+  <!-- Title & Action -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1"><i class="bi bi-box-seam text-success me-2"></i>Product Catalog</h2>
+      <p class="text-muted mb-0">Inventory-Service CQRS & Event Sourced Product Stock Management</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button *ngIf="isAdmin" class="btn btn-success" (click)="openCreateModal()">
+        <i class="bi bi-plus-circle me-1"></i>New Product
+      </button>
+      <button class="btn btn-outline-secondary" (click)="loadData()">
+        <i class="bi bi-arrow-clockwise"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card shadow-sm border-0 mb-4 rounded-3">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-8">
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" class="form-control border-start-0 ps-0" placeholder="Search products by name..."
+              [(ngModel)]="searchQuery" (input)="filterProducts()" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <select class="form-select" [(ngModel)]="selectedCategoryId" (change)="filterProducts()">
+            <option value="">All Categories</option>
+            <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Grid / Table -->
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Product Name</th>
+              <th>Category</th>
+              <th>Unit Price</th>
+              <th>Stock</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let product of filteredProducts">
+              <td class="font-monospace small text-muted">{{ product.id | slice:0:8 }}...</td>
+              <td class="fw-bold text-dark">{{ product.name }}</td>
+              <td><span class="badge bg-light text-dark border">{{ product.category?.name || 'Uncategorized' }}</span>
+              </td>
+              <td class="fw-semibold text-primary">${{ product.price | number:'1.2-2' }}</td>
+              <td>
+                <span class="fw-bold"
+                  [ngClass]="product.quantity === 0 ? 'text-danger' : (product.quantity <= 5 ? 'text-warning' : 'text-success')">
+                  {{ product.quantity }} units
+                </span>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="{
+                  'bg-success': product.status === 'AVAILABLE',
+                  'bg-danger': product.status === 'OUT_OF_STOCK',
+                  'bg-info text-dark': product.status === 'IN_PRODUCTION',
+                  'bg-secondary': product.status === 'DISCONTINUED'
+                }">{{ product.status }}</span>
+              </td>
+              <td class="text-end">
+                <button *ngIf="isAdmin" class="btn btn-sm btn-outline-warning me-1" (click)="openStockModal(product)"
+                  title="Update Stock Quantity">
+                  <i class="bi bi-arrow-left-right me-1"></i>Stock
+                </button>
+                <button class="btn btn-sm btn-outline-info" (click)="viewEvents(product)"
+                  title="View Axon Event Store Stream">
+                  <i class="bi bi-journal-text me-1"></i>Events
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredProducts.length === 0 && !loading">
+              <td colspan="7" class="text-center py-4 text-muted">No products found matching criteria.</td>
+            </tr>
+            <tr *ngIf="loading">
+              <td colspan="7" class="text-center py-4">
+                <div class="spinner-border text-success" role="status"><span class="visually-hidden">Loading...</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Create Product -->
+<div class="modal fade show d-block" tabindex="-1" *ngIf="showCreateModal" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-3">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title fw-bold"><i class="bi bi-box-seam me-2"></i>Create New Product</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeCreateModal()"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form (ngSubmit)="submitCreateProduct()">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Product Name *</label>
+            <input type="text" class="form-control" [(ngModel)]="newProduct.name" name="name" required
+              placeholder="e.g. MacBook Pro M3" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Category *</label>
+            <select class="form-select" [(ngModel)]="newProduct.categoryId" name="categoryId" required>
+              <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+            </select>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col">
+              <label class="form-label fw-semibold">Unit Price ($) *</label>
+              <input type="number" step="0.01" min="0.01" class="form-control" [(ngModel)]="newProduct.price"
+                name="price" required />
+            </div>
+            <div class="col">
+              <label class="form-label fw-semibold">Initial Stock *</label>
+              <input type="number" min="0" class="form-control" [(ngModel)]="newProduct.quantity" name="quantity"
+                required />
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn btn-outline-secondary" (click)="closeCreateModal()">Cancel</button>
+            <button type="submit" class="btn btn-success"
+              [disabled]="!newProduct.name || newProduct.price <= 0 || !newProduct.categoryId">
+              Dispatch CreateProductCommand
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Update Stock -->
+<div class="modal fade show d-block" tabindex="-1" *ngIf="showStockModal" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-3">
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title fw-bold"><i class="bi bi-arrow-left-right me-2"></i>Update Stock — {{ stockProduct?.name
+          }}</h5>
+        <button type="button" class="btn-close" (click)="closeStockModal()"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="text-muted small">Current Stock Level: <strong>{{ stockProduct?.quantity }}</strong> units</p>
+        <form (ngSubmit)="submitStockUpdate()">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Quantity Delta (+/-) *</label>
+            <input type="number" class="form-control" [(ngModel)]="quantityDelta" name="quantityDelta" required
+              placeholder="+10 or -5" />
+            <small class="form-text text-muted">Use positive values to restock, negative values to deduct.</small>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn btn-outline-secondary" (click)="closeStockModal()">Cancel</button>
+            <button type="submit" class="btn btn-warning" [disabled]="quantityDelta === 0">Dispatch
+              UpdateProductStockCommand</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Axon Event Store Stream -->
+<div class="modal fade show d-block" tabindex="-1" *ngIf="showEventsModal" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg rounded-3">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title fw-bold"><i class="bi bi-clock-history me-2"></i>Axon Event Sourcing Stream — {{
+          selectedProductName }}</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeEventsModal()"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div *ngIf="productEvents.length === 0" class="text-center py-4 text-muted">
+          No historical events in Axon Event Store for this aggregate.
+        </div>
+        <div class="timeline" *ngIf="productEvents.length > 0">
+          <div class="card mb-3 border-start border-4 border-success shadow-sm" *ngFor="let ev of productEvents">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <h6 class="fw-bold text-success mb-1">{{ ev.type }}</h6>
+                <small class="text-muted">{{ ev.timestamp | date:'medium' }}</small>
+              </div>
+              <pre class="bg-light p-2 rounded small mb-0 mt-2"><code>{{ ev.payload | json }}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeEventsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
