@@ -15,7 +15,8 @@
 | `1972f6e` | `chore(build): initialize multi-module maven structure and dependencies` | 2026-11-30T11:20:54+01:00 | Phase 1: Multi-module Maven setup with root BOM, wrapper, .env.example, common-api enums (ProductStatus, OrderStatus), discovery-service, config-service, gateway-service, customer-service, inventory-service, order-service, analytics-service. | `./mvnw.cmd clean compile` on all 9 reactor modules: BUILD SUCCESS in 27.9s. | Phase 2: Core Infrastructure & Container Deployment (Axon Server, MySQL, Kafka). | 2026-11-30T11:30:54+01:00 |
 | `3da0afb` | `feat(infra): configure docker-compose for mysql, axon server and kafka` | 2026-11-30T11:44:20+01:00 | Phase 2: Core docker-compose setup: MySQL 8.4 multi-db init (customer_db, inventory_db, order_db), Axon Server standalone (8024/8124), Zookeeper, Apache Kafka broker (9092/29092), and Kafka UI (8090). | `docker-compose config` syntax and topology validation: Exit code 0. | Phase 3: Spring Cloud Infrastructure Services (Config Server, Eureka, Gateway). | 2026-11-30T11:54:20+01:00 |
 | `f4f6e51` | `feat(cloud): implement discovery server, config server and api gateway` | 2026-11-30T11:54:39+01:00 | Phase 3: Eureka Discovery Server (:8761), Spring Cloud Config Server (:8889) with native repository for all microservices, and Spring Cloud Gateway (:8888) with MVC routes and CORS filter. | `./mvnw.cmd test-compile -pl discovery-service,config-service,gateway-service`: BUILD SUCCESS in 5.094s. | Phase 4: Customer-Service with complete CQRS and Event Sourcing. | 2026-11-30T12:04:39+01:00 |
-| *Pending Commit 5* | `feat(customer): implement complete customer-service with cqrs and event sourcing` | 2026-11-30T12:04:39+01:00 | Phase 4: CustomerAggregate, commands, domain events, CustomerCommandController, JPA projection, CustomerEventHandler, CustomerQueryHandler, CustomerQueryController, Axon test fixtures. | `CustomerAggregateTest`: 7/7 tests passed (0 failures, 0 errors), BUILD SUCCESS. | Phase 5: Inventory-Service with complete CQRS and Event Sourcing. | 2026-11-30T12:14:39+01:00 |
+| `15ccc16` | `feat(customer): implement complete customer-service with cqrs and event sourcing` | 2026-11-30T12:06:00+01:00 | Phase 4: CustomerAggregate, commands, domain events, CustomerCommandController, JPA projection, CustomerEventHandler, CustomerQueryHandler, CustomerQueryController, Axon test fixtures. | `CustomerAggregateTest`: 7/7 tests passed (0 failures, 0 errors), BUILD SUCCESS. | Phase 5: Inventory-Service with complete CQRS and Event Sourcing. | 2026-11-30T12:16:00+01:00 |
+| *Pending Commit 6* | `feat(inventory): implement inventory-service with cqrs, stock management and invariants` | 2026-11-30T12:16:00+01:00 | Phase 5: ProductAggregate & CategoryAggregate, stock invariants, commands/events, ProductCommandController, CategoryCommandController, JPA projections, availability queries, Axon test fixtures. | `ProductAggregateTest` & `CategoryAggregateTest`: 9/9 tests passed (0 failures, 0 errors), BUILD SUCCESS in 9.025s. | Phase 6: Order-Service with complete CQRS, Event Sourcing and distributed workflow management. | 2026-11-30T12:26:00+01:00 |
 
 ---
 
@@ -91,9 +92,9 @@
 ---
 
 ### Milestone 5 — Phase 4: Customer-Service (CQRS & Event Sourcing)
-- **Status:** Staged (Awaiting 10-minute commit window)
-- **Commit Hash:** *(Recorded upon commit)*
-- **Timestamp:** 2026-11-30T12:04:39+01:00
+- **Status:** Completed & Committed
+- **Commit Hash:** `15ccc16c008a02217d4db2c44f66603a4cf199ce` (short: `15ccc16`)
+- **Timestamp:** 2026-11-30T12:06:00+01:00
 - **Summary of Changes:**
   - `CustomerAggregate`: `@CommandHandler` and `@EventSourcingHandler` enforcing invariants (name non-empty, valid email, active check).
   - Commands & Events: `CreateCustomerCommand`, `UpdateCustomerCommand`, `DeactivateCustomerCommand`, `CustomerCreatedEvent`, `CustomerUpdatedEvent`, `CustomerDeactivatedEvent`.
@@ -103,4 +104,21 @@
 - **Verification Performed:**
   - `CustomerAggregateTest`: 7 tests run, 0 failures, 0 errors. All test fixture scenarios passed.
 - **Next Milestone:** Phase 5 — Inventory-Service with complete CQRS and Event Sourcing.
+- **Enforced Delay Mechanism:** Strict 10-minute timer respected.
+
+---
+
+### Milestone 6 — Phase 5: Inventory-Service (CQRS & Event Sourcing)
+- **Status:** Staged (Awaiting 10-minute commit window)
+- **Commit Hash:** *(Recorded upon commit)*
+- **Timestamp:** 2026-11-30T12:16:00+01:00
+- **Summary of Changes:**
+  - `ProductAggregate` & `CategoryAggregate`: Command and Event Sourcing handlers enforcing price > 0, quantity >= 0, stock limits, and discontinued product rules.
+  - Commands & Events: `CreateCategoryCommand`, `CreateProductCommand`, `UpdateProductStockCommand`, `ChangeProductStatusCommand`, `CategoryCreatedEvent`, `ProductCreatedEvent`, `ProductStockUpdatedEvent`, `ProductStatusChangedEvent`.
+  - `ProductCommandController` & `CategoryCommandController`: REST endpoints dispatching commands and streaming event history.
+  - JPA Projections: `Product`, `Category` entities, repositories, event handlers, and `InventoryQueryHandler` providing product catalog, category listings, and stock availability verification (`ProductAvailabilityResponseDTO`).
+  - Unit Tests: `ProductAggregateTest` (7 tests) and `CategoryAggregateTest` (2 tests).
+- **Verification Performed:**
+  - `ProductAggregateTest` & `CategoryAggregateTest`: 9 tests run, 0 failures, 0 errors. BUILD SUCCESS in 9.025s.
+- **Next Milestone:** Phase 6 — Order-Service with complete CQRS, Event Sourcing and distributed workflow management.
 - **Enforced Delay Mechanism:** Strict 10-minute timer respected.
