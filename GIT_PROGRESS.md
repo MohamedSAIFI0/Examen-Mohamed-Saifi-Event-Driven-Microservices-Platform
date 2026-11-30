@@ -13,7 +13,8 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `880ca4e` | `docs(arch): complete repository analysis, architecture and phased roadmap for orderflow` | 2026-11-30T10:39:45+01:00 | Phase 0: Complete inspection of reference repos (`ms-cqrs-event-sourcing-axon` & `tp5-Oauth2-OIDC-Keycloak-mohamed-saifi-bdcc`), technical architecture, global class diagram, CQRS/ES blueprint, security model, and 12-phase implementation roadmap. | Visual inspection of domain models, validation of package hierarchies, verification of compatibility matrix. | Phase 1: Project structure, Root Maven BOM & Infrastructure foundation. | 2026-11-30T10:49:45+01:00 |
 | `1972f6e` | `chore(build): initialize multi-module maven structure and dependencies` | 2026-11-30T11:20:54+01:00 | Phase 1: Multi-module Maven setup with root BOM, wrapper, .env.example, common-api enums (ProductStatus, OrderStatus), discovery-service, config-service, gateway-service, customer-service, inventory-service, order-service, analytics-service. | `./mvnw.cmd clean compile` on all 9 reactor modules: BUILD SUCCESS in 27.9s. | Phase 2: Core Infrastructure & Container Deployment (Axon Server, MySQL, Kafka). | 2026-11-30T11:30:54+01:00 |
-| *Pending Commit 3* | `feat(infra): configure docker-compose for mysql, axon server and kafka` | 2026-11-30T11:30:54+01:00 | Phase 2: Core docker-compose setup: MySQL 8.4 multi-db init (customer_db, inventory_db, order_db), Axon Server standalone (8024/8124), Zookeeper, Apache Kafka broker (9092/29092), and Kafka UI (8090). | `docker-compose config` syntax and topology validation: Exit code 0. | Phase 3: Spring Cloud Infrastructure Services (Config Server, Eureka, Gateway). | 2026-11-30T11:40:54+01:00 |
+| `3da0afb` | `feat(infra): configure docker-compose for mysql, axon server and kafka` | 2026-11-30T11:44:20+01:00 | Phase 2: Core docker-compose setup: MySQL 8.4 multi-db init (customer_db, inventory_db, order_db), Axon Server standalone (8024/8124), Zookeeper, Apache Kafka broker (9092/29092), and Kafka UI (8090). | `docker-compose config` syntax and topology validation: Exit code 0. | Phase 3: Spring Cloud Infrastructure Services (Config Server, Eureka, Gateway). | 2026-11-30T11:54:20+01:00 |
+| *Pending Commit 4* | `feat(cloud): implement discovery server, config server and api gateway` | 2026-11-30T11:54:20+01:00 | Phase 3: Eureka Discovery Server (:8761), Spring Cloud Config Server (:8889) with native repository for all microservices, and Spring Cloud Gateway (:8888) with MVC routes and CORS filter. | `./mvnw.cmd test-compile -pl discovery-service,config-service,gateway-service`: BUILD SUCCESS in 5.094s. | Phase 4: Customer-Service with complete CQRS and Event Sourcing. | 2026-11-30T12:04:20+01:00 |
 
 ---
 
@@ -55,9 +56,9 @@
 ---
 
 ### Milestone 3 — Phase 2: Core Infrastructure & Container Deployment (Axon Server, MySQL, Kafka)
-- **Status:** Staged (Awaiting 10-minute commit window)
-- **Commit Hash:** *(Recorded upon commit)*
-- **Timestamp:** 2026-11-30T11:30:54+01:00
+- **Status:** Completed & Committed
+- **Commit Hash:** `3da0afb4ba041974656b09a04e14be8be72031a3` (short: `3da0afb`)
+- **Timestamp:** 2026-11-30T11:44:20+01:00
 - **Summary of Changes:**
   - Configured `docker-compose.yml` for core distributed infrastructure:
     - MySQL 8.4 with init script for `customer_db`, `inventory_db`, and `order_db`.
@@ -69,4 +70,19 @@
 - **Verification Performed:**
   - Syntax and orchestration validation: `docker-compose config` passed with exit code 0.
 - **Next Milestone:** Phase 3 — Spring Cloud Infrastructure Services (Config Server, Eureka, Gateway).
+- **Enforced Delay Mechanism:** Strict 10-minute timer respected.
+
+---
+
+### Milestone 4 — Phase 3: Spring Cloud Infrastructure Services (Config Server, Eureka, Gateway)
+- **Status:** Staged (Awaiting 10-minute commit window)
+- **Commit Hash:** *(Recorded upon commit)*
+- **Timestamp:** 2026-11-30T11:54:20+01:00
+- **Summary of Changes:**
+  - `discovery-service`: Eureka Server configured on port 8761 with self-preservation disabled for dev/test reliability.
+  - `config-service`: Spring Cloud Config Server on port 8889 with native classpath repo hosting profiles for `customer-service`, `inventory-service`, `order-service`, `analytics-service`, `gateway-service`, and shared `application.properties`.
+  - `gateway-service`: Spring Cloud Gateway on port 8888 with route definitions to customer (`/api/customers/**`), inventory (`/api/inventory/**`), order (`/api/orders/**`), and analytics (`/api/analytics/**`), plus `CorsConfig` allowing Angular frontend origins.
+- **Verification Performed:**
+  - `./mvnw.cmd test-compile -pl discovery-service,config-service,gateway-service`: BUILD SUCCESS in 5.094s.
+- **Next Milestone:** Phase 4 — Customer-Service with complete CQRS and Event Sourcing.
 - **Enforced Delay Mechanism:** Strict 10-minute timer respected.
