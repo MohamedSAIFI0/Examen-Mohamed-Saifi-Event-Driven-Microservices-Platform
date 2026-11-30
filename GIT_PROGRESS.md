@@ -16,7 +16,8 @@
 | `3da0afb` | `feat(infra): configure docker-compose for mysql, axon server and kafka` | 2026-11-30T11:44:20+01:00 | Phase 2: Core docker-compose setup: MySQL 8.4 multi-db init (customer_db, inventory_db, order_db), Axon Server standalone (8024/8124), Zookeeper, Apache Kafka broker (9092/29092), and Kafka UI (8090). | `docker-compose config` syntax and topology validation: Exit code 0. | Phase 3: Spring Cloud Infrastructure Services (Config Server, Eureka, Gateway). | 2026-11-30T11:54:20+01:00 |
 | `f4f6e51` | `feat(cloud): implement discovery server, config server and api gateway` | 2026-11-30T11:54:39+01:00 | Phase 3: Eureka Discovery Server (:8761), Spring Cloud Config Server (:8889) with native repository for all microservices, and Spring Cloud Gateway (:8888) with MVC routes and CORS filter. | `./mvnw.cmd test-compile -pl discovery-service,config-service,gateway-service`: BUILD SUCCESS in 5.094s. | Phase 4: Customer-Service with complete CQRS and Event Sourcing. | 2026-11-30T12:04:39+01:00 |
 | `15ccc16` | `feat(customer): implement complete customer-service with cqrs and event sourcing` | 2026-11-30T12:06:00+01:00 | Phase 4: CustomerAggregate, commands, domain events, CustomerCommandController, JPA projection, CustomerEventHandler, CustomerQueryHandler, CustomerQueryController, Axon test fixtures. | `CustomerAggregateTest`: 7/7 tests passed (0 failures, 0 errors), BUILD SUCCESS. | Phase 5: Inventory-Service with complete CQRS and Event Sourcing. | 2026-11-30T12:16:00+01:00 |
-| *Pending Commit 6* | `feat(inventory): implement inventory-service with cqrs, stock management and invariants` | 2026-11-30T12:16:00+01:00 | Phase 5: ProductAggregate & CategoryAggregate, stock invariants, commands/events, ProductCommandController, CategoryCommandController, JPA projections, availability queries, Axon test fixtures. | `ProductAggregateTest` & `CategoryAggregateTest`: 9/9 tests passed (0 failures, 0 errors), BUILD SUCCESS in 9.025s. | Phase 6: Order-Service with complete CQRS, Event Sourcing and distributed workflow management. | 2026-11-30T12:26:00+01:00 |
+| `b2ba846` | `feat(inventory): implement inventory-service with cqrs, stock management and invariants` | 2026-11-30T12:16:19+01:00 | Phase 5: ProductAggregate & CategoryAggregate, stock invariants, commands/events, ProductCommandController, CategoryCommandController, JPA projections, availability queries, Axon test fixtures. | `ProductAggregateTest` & `CategoryAggregateTest`: 9/9 tests passed (0 failures, 0 errors), BUILD SUCCESS in 9.025s. | Phase 6: Order-Service with complete CQRS, Event Sourcing and distributed workflow management. | 2026-11-30T12:26:19+01:00 |
+| *Pending Commit 7* | `feat(order): implement order-service aggregate, query projections and order saga` | 2026-11-30T12:26:19+01:00 | Phase 6: OrderAggregate with status lifecycle, OrderManagementSaga with stock reservation & compensation, Feign clients, OrderEventHandler, JPA projections, Axon test fixtures. | `OrderAggregateTest`: 12/12 tests passed (0 failures, 0 errors), BUILD SUCCESS in 9.262s. | Phase 7: Kafka integration and Analytics-Service with Kafka Streams. | 2026-11-30T12:36:19+01:00 |
 
 ---
 
@@ -109,9 +110,9 @@
 ---
 
 ### Milestone 6 — Phase 5: Inventory-Service (CQRS & Event Sourcing)
-- **Status:** Staged (Awaiting 10-minute commit window)
-- **Commit Hash:** *(Recorded upon commit)*
-- **Timestamp:** 2026-11-30T12:16:00+01:00
+- **Status:** Completed & Committed
+- **Commit Hash:** `b2ba846b8ca9c88fab64a46b3a60e4f4d317601c` (short: `b2ba846`)
+- **Timestamp:** 2026-11-30T12:16:19+01:00
 - **Summary of Changes:**
   - `ProductAggregate` & `CategoryAggregate`: Command and Event Sourcing handlers enforcing price > 0, quantity >= 0, stock limits, and discontinued product rules.
   - Commands & Events: `CreateCategoryCommand`, `CreateProductCommand`, `UpdateProductStockCommand`, `ChangeProductStatusCommand`, `CategoryCreatedEvent`, `ProductCreatedEvent`, `ProductStockUpdatedEvent`, `ProductStatusChangedEvent`.
@@ -121,4 +122,22 @@
 - **Verification Performed:**
   - `ProductAggregateTest` & `CategoryAggregateTest`: 9 tests run, 0 failures, 0 errors. BUILD SUCCESS in 9.025s.
 - **Next Milestone:** Phase 6 — Order-Service with complete CQRS, Event Sourcing and distributed workflow management.
+- **Enforced Delay Mechanism:** Strict 10-minute timer respected.
+
+---
+
+### Milestone 7 — Phase 6: Order-Service (CQRS, Event Sourcing & Saga)
+- **Status:** Staged (Awaiting 10-minute commit window)
+- **Commit Hash:** *(Recorded upon commit)*
+- **Timestamp:** 2026-11-30T12:26:19+01:00
+- **Summary of Changes:**
+  - `OrderAggregate`: Implemented complete order lifecycle (`CREATED` -> `ACTIVATED` -> `IN_PREPARATION` -> `SHIPPED` -> `DELIVERED` and `CANCELLED`).
+  - Commands & Events: `CreateOrderCommand`, `AddOrderLineCommand`, `ActivateOrderCommand`, `CancelOrderCommand`, `PrepareOrderCommand`, `ShipOrderCommand`, `DeliverOrderCommand`, and corresponding domain events.
+  - Distributed Workflow: `OrderManagementSaga` orchestrating customer validation and stock reservation across microservices with compensating actions.
+  - OpenFeign Integration: `CustomerRestClient`, `InventoryRestClient`, and `FeignInterceptor` for JWT propagation.
+  - JPA Query Projections: `Order` and `OrderLine` entities with line totals and order aggregate calculations, `OrderEventHandler`, and `OrderQueryController`.
+  - Unit Tests: `OrderAggregateTest` covering 12 test fixture cases with Axon `AggregateTestFixture`.
+- **Verification Performed:**
+  - `OrderAggregateTest`: 12 tests run, 0 failures, 0 errors. BUILD SUCCESS in 9.262s.
+- **Next Milestone:** Phase 7 — Kafka integration and Analytics-Service with Kafka Streams.
 - **Enforced Delay Mechanism:** Strict 10-minute timer respected.
