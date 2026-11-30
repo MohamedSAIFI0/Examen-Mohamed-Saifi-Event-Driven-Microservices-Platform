@@ -7,53 +7,15 @@
 
 ## 1. System Architecture & Topology
 
-```
-                                 ┌────────────────────────────────────────────────────────┐
-                                 │                   Keycloak IAM (:8180)                 │
-                                 │       OAuth2 / OpenID Connect / JWT / Roles: ADMIN, USER│
-                                 └───────────┬────────────────────────────────┬───────────┘
-                                             │ Bearer JWT                     │ Token / PKCE
-                                             ▼                                ▼
-┌────────────────────────┐      ┌─────────────────────────┐      ┌─────────────────────────┐
-│     Angular SPA UI     │─────►│   API Gateway (:8888)   │─────►│ Discovery-Service(:8761)│
-│  Dashboard & Live SSE  │      │ Spring Cloud Gateway MVC│      │     Netflix Eureka      │
-└────────────────────────┘      └────────────┬────────────┘      └─────────────────────────┘
-                                             │
-               ┌─────────────────────────────┼─────────────────────────────┐
-               ▼                             ▼                             ▼
-┌──────────────────────────────┐┌──────────────────────────────┐┌──────────────────────────────┐
-│  Customer-Service (:8081)    ││  Inventory-Service (:8082)   ││    Order-Service (:8083)     │
-│ - CustomerAggregate          ││ - ProductAggregate           ││ - OrderAggregate             │
-│ - CommandGateway / QueryGW   ││ - CategoryAggregate          ││ - OrderManagementSaga        │
-│ - MySQL customer_db          ││ - MySQL inventory_db         ││ - OpenFeign Clients          │
-└──────────────┬───────────────┘└──────────────┬───────────────┘└──────────────┬───────────────┘
-               │                               │                               │
-               ├───────────────────────────────┴───────────────────────────────┤
-               │ Axon gRPC Protocol (:8124) / Event Store                      │
-               ▼                                                               ▼
-┌──────────────────────────────┐                                ┌──────────────────────────────┐
-│  Axon Server Standalone      │                                │  Kafka Event Bridge          │
-│ - Event Store (Source of Truth)                               │ - OrderKafkaEventPublisher   │
-│ - Command & Query Dispatcher │                                └──────────────┬───────────────┘
-└──────────────────────────────┘                                               │ Topic: 'order-events'
-                                                                               ▼
-                                                                ┌──────────────────────────────┐
-                                                                │  Apache Kafka Broker (:9092) │
-                                                                │ - Distributed Log & Streaming│
-                                                                └──────────────┬───────────────┘
-                                                                               │
-                                                                               ▼
-                                                                ┌──────────────────────────────┐
-                                                                │   Analytics-Service (:8084)  │
-                                                                │ - Kafka Streams Topology     │
-                                                                │ - 5s Tumbling Window Store   │
-                                                                │ - REST & SSE Stream (/live)  │
-                                                                └──────────────────────────────┘
-```
+![OrderFlow Global Architecture](architecture.png)
+
+## 2. Global Domain Class Diagram (UML)
+
+![OrderFlow Domain Class Diagram UML](dc-uml.png)
 
 ---
 
-## 2. Port Allocation & Service Directory
+## 3. Port Allocation & Service Directory
 
 | Service | Container Name | Host Port | Description |
 | :--- | :--- | :--- | :--- |
@@ -74,7 +36,7 @@
 
 ---
 
-## 3. Security & Keycloak Credentials
+## 4. Security & Keycloak Credentials
 
 The platform is secured with **OAuth2 & OpenID Connect** via Keycloak:
 - **Realm:** `orderflow`
@@ -90,7 +52,7 @@ The platform is secured with **OAuth2 & OpenID Connect** via Keycloak:
 
 ---
 
-## 4. Quick Start Guide
+## 5. Quick Start Guide
 
 ### Prerequisites
 - **Java 21** JDK installed
@@ -142,7 +104,7 @@ docker-compose up --build -d
 
 ---
 
-## 5. API Testing & Verification Guide
+## 6. API Testing & Verification Guide
 
 ### 1. Authenticate with Keycloak
 ```bash
@@ -238,7 +200,7 @@ curl -N -X GET "http://localhost:8888/api/analytics/live" \
 
 ---
 
-## 6. Testing & Quality Assurance
+## 7. Testing & Quality Assurance
 
 The platform includes comprehensive test suites across all layers:
 - **Axon Command Aggregate Tests:** `AggregateTestFixture` validating invariants, zero side-effects, and domain events.
